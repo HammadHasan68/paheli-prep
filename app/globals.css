@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+.light {
+  --background: #f7f8ff;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --accent: #e0e7ff;
+  --accent-foreground: #312e81;
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --ring: #4f46e5;
+}
+
+.dark {
+  --background: #080b16;
+  --foreground: #f5f7ff;
+  --card: #11162a;
+  --card-foreground: #f5f7ff;
+  --muted: #1a2140;
+  --muted-foreground: #a2aed0;
+  --border: #28345b;
+  --primary: #7468ff;
+  --primary-foreground: #ffffff;
+  --accent: #25245b;
+  --accent-foreground: #d5d5ff;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --ring: #9a8cff;
+}
+
+.aurora {
+  --background: #080b16;
+  --foreground: #f5f7ff;
+  --card: #101a32;
+  --card-foreground: #f5f7ff;
+  --muted: #172849;
+  --muted-foreground: #a3b8e5;
+  --border: #29416d;
+  --primary: #5d8cff;
+  --primary-foreground: #ffffff;
+  --accent: #25245b;
+  --accent-foreground: #d5d5ff;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --ring: #8ba9ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: radial-gradient(ellipse at 78% 4%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 39%), radial-gradient(ellipse at 14% 42%, color-mix(in srgb, #a855f7 19%, transparent), transparent 38%), radial-gradient(ellipse at 93% 88%, color-mix(in srgb, #3b82f6 16%, transparent), transparent 34%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+button, a, [role='button'] { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), a { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 180ms; }
+.bg-primary { background-image: linear-gradient(115deg, #4269ff 0%, #7254ff 52%, #a348f4 100%); box-shadow: 0 9px 30px color-mix(in srgb, var(--primary) 34%, transparent); }
+.bg-card { background-image: linear-gradient(145deg, color-mix(in srgb, var(--card) 91%, #6475ff 9%), color-mix(in srgb, var(--card) 94%, #a855f7 6%)); }
+.bg-card:hover { border-color: color-mix(in srgb, var(--primary) 52%, var(--border)); box-shadow: 0 18px 48px color-mix(in srgb, #4f46e5 14%, transparent); }
+.dark .bg-accent, .aurora .bg-accent { background-image: linear-gradient(120deg, #263b8b, #4b287f); }
+.dark aside.border-r, .aurora aside.border-r { background-image: linear-gradient(180deg, #111936, #101426 68%, #19132f); }
+.dark nav a[aria-current='page'], .aurora nav a[aria-current='page'] { background-image: linear-gradient(110deg, #263b88, #462b78); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 25%, transparent), 0 8px 24px #3b32a522; }
+.markdown-preview { display: grid; gap: 1rem; color: var(--foreground); line-height: 1.8; }
+.markdown-preview p { color: color-mix(in srgb, var(--foreground) 88%, transparent); }
+.markdown-preview strong { font-weight: 700; color: var(--foreground); }
+
+@keyframes ambient-drift { 0%, 100% { opacity: .42; transform: translate3d(0, 0, 0); } 50% { opacity: .7; transform: translate3d(0, -10px, 0); } }
+.ambient-glow { animation: ambient-drift 9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
