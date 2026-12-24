@@ -73,7 +73,29 @@ async function callProviderRaw(systemPrompt: string, userPrompt: string): Promis
       },
       AI_TIMEOUT_MS
     );
-    if (!res.ok) throw new Error(`${env.AI_PROVIDER} API error: ${res.status}`);
+    if (!res.ok) {
+      const retryAfter = res.headers.get('retry-after');
+      const rateLimit = isOpenRouter
+        ? [
+            ['remaining', res.headers.get('x-ratelimit-remaining')],
+            ['reset', res.headers.get('x-ratelimit-reset')],
+          ]
+            .filter(([, value]) => value)
+            .map(([name, value]) => `${name}=${value}`)
+            .join(', ')
+        : '';
+      const providerDetails = isOpenRouter ? (await res.text()).slice(0, 1500) : '';
+      const diagnostics = [
+        retryAfter ? `retry-after=${retryAfter}` : '',
+        rateLimit,
+        providerDetails,
+      ]
+        .filter(Boolean)
+        .join('; ');
+      throw new Error(
+        `${env.AI_PROVIDER} API error: ${res.status}${diagnostics ? ` (${diagnostics})` : ''}`
+      );
+    }
     const data = (await res.json()) as {
       choices?: { message?: { content?: string } }[];
     };
