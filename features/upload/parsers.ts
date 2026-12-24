@@ -13,10 +13,17 @@ export async function parseDocumentBuffer(
   const lower = fileName.toLowerCase();
 
   if (lower.endsWith('.pdf')) {
+    // pdfjs-dist reads these browser APIs while loading. The worker adapter
+    // installs the Node canvas polyfills before pdf-parse is imported.
+    const { CanvasFactory } = await import('pdf-parse/worker');
     const { PDFParse } = await import('pdf-parse');
-    const parser = new PDFParse({ data: buffer });
-    const result = await parser.getText();
-    await parser.destroy();
+    const parser = new PDFParse({ data: buffer, CanvasFactory });
+    let result;
+    try {
+      result = await parser.getText();
+    } finally {
+      await parser.destroy();
+    }
     const cleaned = result.text.replace(/\r\n/g, '\n').trim();
     return {
       text: cleaned,
