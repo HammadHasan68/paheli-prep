@@ -9,6 +9,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ['pdf-parse', '@napi-rs/canvas'],
+  outputFileTracingIncludes: {
+    '/api/upload': ['./node_modules/@napi-rs/**/*'],
+  },
   async headers() {
     return [
       {
