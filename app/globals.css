@@ -71,8 +71,8 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-ring: var(--ring);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jetbrains-mono);
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 
 body {
@@ -82,7 +82,7 @@ body {
   background-image: radial-gradient(ellipse at 78% 4%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 39%), radial-gradient(ellipse at 14% 42%, color-mix(in srgb, #a855f7 19%, transparent), transparent 38%), radial-gradient(ellipse at 93% 88%, color-mix(in srgb, #3b82f6 16%, transparent), transparent 34%);
   background-attachment: fixed;
   color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 body::before {
