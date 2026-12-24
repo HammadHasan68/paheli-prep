@@ -21,7 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [assistantOpen, setAssistantOpen] = React.useState(true);
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-background text-foreground">
+    <div className="relative z-10 min-h-screen flex flex-col md:flex-row text-foreground">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-border bg-card">
         <div className="flex h-16 items-center px-6 border-b border-border">
@@ -56,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="p-4 border-t border-border">
-          <ThemeSwitcher className="w-full justify-between" />
+          <ThemeSwitcher className="w-full" compact />
         </div>
       </aside>
 

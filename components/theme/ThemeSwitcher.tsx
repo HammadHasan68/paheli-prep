@@ -14,7 +14,7 @@ const THEME_OPTIONS: { value: AppTheme; label: string; icon: React.ComponentType
 
 const emptySubscribe = () => () => {};
 
-export function ThemeSwitcher({ className }: { className?: string }) {
+export function ThemeSwitcher({ className, compact = false }: { className?: string; compact?: boolean }) {
   const { theme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     emptySubscribe,
@@ -41,7 +41,8 @@ export function ThemeSwitcher({ className }: { className?: string }) {
       role="radiogroup"
       aria-label="Theme"
       className={cn(
-        'inline-flex items-center rounded-lg border border-border bg-card p-1 gap-1',
+        'inline-flex min-w-0 items-center rounded-lg border border-border bg-card p-1 gap-1',
+        compact && 'w-full justify-between',
         className
       )}
     >
@@ -55,14 +56,15 @@ export function ThemeSwitcher({ className }: { className?: string }) {
             aria-checked={active}
             onClick={() => setTheme(value)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              compact && 'flex-1 px-2',
               active
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
             )}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{label}</span>
+            <span className={compact ? 'sr-only' : undefined}>{label}</span>
           </button>
         );
       })}
