@@ -13,8 +13,14 @@ export async function parseDocumentBuffer(
   const lower = fileName.toLowerCase();
 
   if (lower.endsWith('.pdf')) {
-    // pdfjs-dist reads these browser APIs while loading. The worker adapter
-    // installs the Node canvas polyfills before pdf-parse is imported.
+    // Load the native Node canvas package before pdfjs-dist. It supplies the
+    // browser geometry globals pdfjs-dist reads during module initialization.
+    const canvas = await import('@napi-rs/canvas');
+    const nodeGlobals = globalThis as unknown as Record<string, unknown>;
+    nodeGlobals.DOMMatrix ??= canvas.DOMMatrix;
+    nodeGlobals.ImageData ??= canvas.ImageData;
+    nodeGlobals.Path2D ??= canvas.Path2D;
+
     const { CanvasFactory } = await import('pdf-parse/worker');
     const { PDFParse } = await import('pdf-parse');
     const parser = new PDFParse({ data: buffer, CanvasFactory });
