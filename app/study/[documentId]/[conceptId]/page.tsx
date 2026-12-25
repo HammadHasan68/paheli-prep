@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { LearnView } from '@/features/learn/LearnView';
 
 export default async function ConceptLearnPage({
@@ -10,7 +10,7 @@ export default async function ConceptLearnPage({
   params: Promise<{ documentId: string; conceptId: string }>;
 }) {
   const { documentId, conceptId } = await params;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data: concept } = await supabase
     .from('concepts')

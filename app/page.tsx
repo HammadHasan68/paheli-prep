@@ -1,6 +1,5 @@
 import { BRAND } from '@/lib/brand';
-import Link from 'next/link';
-import { BookOpen, Sparkles, UserRound } from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import { UploadForm } from '@/features/upload/UploadForm';
 
 export default function HomePage() {
@@ -19,10 +18,6 @@ export default function HomePage() {
           {BRAND.description}
         </p>
         </div>
-        <Link href="/auth" className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-primary/40 bg-card px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm hover:border-primary hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <UserRound className="h-4 w-4 text-primary" aria-hidden="true" />
-          Log in / Sign up
-        </Link>
       </section>
 
       <UploadForm />

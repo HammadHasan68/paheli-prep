@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getOrCreateUser } from '@/lib/auth/getUser';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { apiError, apiSuccess } from '@/lib/security/apiResponse';
 import { checkRateLimit } from '@/lib/security/rateLimit';
@@ -23,8 +22,7 @@ const PUZZLE_TYPES: PuzzleType[] = [
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getOrCreateUser();
-    const rate = await checkRateLimit(user.id, 'ai_puzzle', 30, 600);
+    const rate = await checkRateLimit('global', 'ai_puzzle', 30, 600);
     if (!rate.allowed) {
       return apiError('RATE_LIMITED', 'Too many puzzle requests. Please wait.', 429, {
         'Retry-After': String(rate.retryAfterSeconds),
@@ -38,13 +36,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { conceptId, type } = parsed.data;
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const { data: concept } = await supabase
       .from('concepts')
       .select('id, topic_id, title, summary, key_points, source_snippet')
       .eq('id', conceptId)
-      .eq('user_id', user.id)
       .maybeSingle();
 
     if (!concept) {
@@ -54,7 +51,6 @@ export async function POST(request: NextRequest) {
     const { data: topicLevel } = await supabase
       .from('topic_levels')
       .select('level')
-      .eq('user_id', user.id)
       .eq('topic_id', concept.topic_id)
       .maybeSingle();
 
@@ -87,7 +83,6 @@ export async function POST(request: NextRequest) {
     const { data: puzzle, error: puzzleError } = await supabase
       .from('puzzles')
       .insert({
-        user_id: user.id,
         concept_id: concept.id,
         topic_id: concept.topic_id,
         level,
@@ -111,7 +106,7 @@ export async function POST(request: NextRequest) {
     });
     if (keyError) {
       console.error('Puzzle answer key save error:', keyError);
-      await supabase.from('puzzles').delete().eq('id', puzzle.id).eq('user_id', user.id);
+      await supabase.from('puzzles').delete().eq('id', puzzle.id);
       if (keyError.message.toLowerCase().includes('invalid api key')) {
         return apiError('CONFIG_ERROR', 'Puzzle answer storage is unavailable. Update SUPABASE_SERVICE_ROLE_KEY in .env.local with this project’s service_role key, then restart the dev server.', 503);
       }

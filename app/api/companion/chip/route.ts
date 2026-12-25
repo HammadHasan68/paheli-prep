@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
-import { getOrCreateUser } from '@/lib/auth/getUser';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { apiError, apiSuccess } from '@/lib/security/apiResponse';
 import { checkRateLimit } from '@/lib/security/rateLimit';
 import {
@@ -11,8 +10,7 @@ import { streamAIText } from '@/lib/ai/stream';
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getOrCreateUser();
-    const rate = await checkRateLimit(user.id, 'ai_companion', 30, 600);
+    const rate = await checkRateLimit('global', 'ai_companion', 30, 600);
     if (!rate.allowed) {
       return apiError('RATE_LIMITED', 'Too many companion requests. Please wait.', 429, {
         'Retry-After': String(rate.retryAfterSeconds),
@@ -26,16 +24,16 @@ export async function POST(request: NextRequest) {
     }
 
     const { conceptId, puzzleId, chipId, message, hintStep, userAttempt } = parsed.data;
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     let context: string;
     let conversationScopeId = conceptId;
     if (conceptId) {
-      const { data: concept } = await supabase.from('concepts').select('id, title, summary').eq('id', conceptId).eq('user_id', user.id).maybeSingle();
+      const { data: concept } = await supabase.from('concepts').select('id, title, summary').eq('id', conceptId).maybeSingle();
       if (!concept) return apiError('NOT_FOUND', 'Concept not found.', 404);
       context = `Concept: ${concept.title} (${concept.summary})`;
     } else {
-      const { data: concepts } = await supabase.from('concepts').select('id, title, summary').eq('user_id', user.id).order('sort_order', { ascending: true }).limit(8);
+      const { data: concepts } = await supabase.from('concepts').select('id, title, summary').order('sort_order', { ascending: true }).limit(8);
       context = concepts?.length
         ? `The learner is in the general study assistant. Their recent study concepts are:\n${concepts.map((item) => `- ${item.title}: ${item.summary}`).join('\n')}`
         : 'The learner has not added study notes yet. Help with general learning questions and invite them to upload notes when relevant.';
@@ -47,7 +45,6 @@ export async function POST(request: NextRequest) {
         .from('puzzles')
         .select('id')
         .eq('id', puzzleId)
-        .eq('user_id', user.id)
         .maybeSingle();
       if (!puzzle) {
         return apiError('NOT_FOUND', 'Puzzle not found.', 404);
@@ -77,7 +74,6 @@ export async function POST(request: NextRequest) {
     }
 
     if (conversationScopeId) await supabase.from('companion_messages').insert({
-      user_id: user.id,
       scope: puzzleId ? 'puzzle' : 'concept',
       scope_id: puzzleId ?? conversationScopeId,
       role: 'assistant',

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Upload, BarChart3, Settings, Sparkles, X, UserRound } from 'lucide-react';
+import { BookOpen, Upload, BarChart3, Settings, Sparkles, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { cn } from '@/lib/utils';
@@ -14,7 +14,6 @@ const NAV_ITEMS = [
   { href: '/study', label: 'Study', icon: BookOpen },
   { href: '/progress', label: 'Progress', icon: BarChart3 },
   { href: '/settings', label: 'Settings', icon: Settings },
-  { href: '/auth', label: 'Account', icon: UserRound },
 ] as const;
 
 export function AppShell({ children }: { children: React.ReactNode }) {

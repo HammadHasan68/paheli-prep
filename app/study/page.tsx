@@ -1,22 +1,15 @@
 import Link from 'next/link';
 import { BookOpen, FileText, ArrowRight } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { DeleteDocumentButton } from '@/features/study/DeleteDocumentButton';
 
 export default async function StudyIndexPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: documents } = user
-    ? await supabase
+  const supabase = createAdminClient();
+  const { data: documents } = await supabase
         .from('documents')
         .select('id, title, status, page_count, created_at')
-        .eq('user_id', user.id)
         .order('created_at', { ascending: false })
-        .limit(30)
-    : { data: [] };
+        .limit(30);
 
   const docs = documents ?? [];
 

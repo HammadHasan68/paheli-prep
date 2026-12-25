@@ -1,16 +1,13 @@
-import { getOrCreateUser } from '@/lib/auth/getUser';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { apiError, apiSuccess } from '@/lib/security/apiResponse';
 
 export async function DELETE() {
   try {
-    const user = await getOrCreateUser();
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     await Promise.all([
-      supabase.from('documents').delete().eq('user_id', user.id),
-      supabase.from('companion_messages').delete().eq('user_id', user.id),
-      supabase.from('settings').delete().eq('user_id', user.id),
+      supabase.from('documents').delete().not('id', 'is', null),
+      supabase.from('companion_messages').delete().not('id', 'is', null),
     ]);
 
     return apiSuccess({ deleted: true });

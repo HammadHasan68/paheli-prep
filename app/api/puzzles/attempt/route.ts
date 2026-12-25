@@ -1,7 +1,6 @@
 import { NextRequest } from 'next/server';
 import { z } from 'zod';
-import { getOrCreateUser } from '@/lib/auth/getUser';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { apiError, apiSuccess } from '@/lib/security/apiResponse';
 import { checkPuzzleAnswer } from '@/features/puzzles/checkAnswer';
@@ -17,7 +16,6 @@ const attemptSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await getOrCreateUser();
     const body = await request.json().catch(() => null);
     const parsed = attemptSchema.safeParse(body);
     if (!parsed.success) {
@@ -25,13 +23,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { puzzleId, answer, hintsUsed, timeMs } = parsed.data;
-    const supabase = await createClient();
+    const supabase = createAdminClient();
 
     const { data: puzzle } = await supabase
       .from('puzzles')
       .select('id, topic_id, concept_id, type, explanation')
       .eq('id', puzzleId)
-      .eq('user_id', user.id)
       .maybeSingle();
 
     if (!puzzle) {
@@ -59,7 +56,6 @@ export async function POST(request: NextRequest) {
     });
 
     await supabase.from('attempts').insert({
-      user_id: user.id,
       puzzle_id: puzzle.id,
       answer: answer as never,
       verdict,
@@ -71,7 +67,6 @@ export async function POST(request: NextRequest) {
     const { data: existingLevel } = await supabase
       .from('topic_levels')
       .select('level, recent_accuracy')
-      .eq('user_id', user.id)
       .eq('topic_id', puzzle.topic_id)
       .maybeSingle();
 
@@ -83,7 +78,6 @@ export async function POST(request: NextRequest) {
     });
 
     await supabase.from('topic_levels').upsert({
-      user_id: user.id,
       topic_id: puzzle.topic_id,
       level: nextLevel,
       recent_accuracy: nextAccuracy,

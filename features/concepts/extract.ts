@@ -1,5 +1,5 @@
 import 'server-only';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { generateStructuredJSON } from '@/lib/ai/client';
 import {
   EXTRACT_CONCEPTS_SYSTEM_PROMPT,
@@ -10,13 +10,12 @@ import {
 const MAX_EXTRACTION_CHARS = 18_000;
 
 export async function extractAndSaveConcepts(params: {
-  userId: string;
   documentId: string;
   jobId: string;
   text: string;
 }) {
-  const { userId, documentId, jobId, text } = params;
-  const supabase = await createClient();
+  const { documentId, jobId, text } = params;
+  const supabase = createAdminClient();
 
   await supabase
     .from('jobs')
@@ -35,7 +34,6 @@ export async function extractAndSaveConcepts(params: {
     const { data: topicRow, error: topicError } = await supabase
       .from('topics')
       .insert({
-        user_id: userId,
         document_id: documentId,
         name: topicData.name,
         sort_order: tIdx,
@@ -48,7 +46,6 @@ export async function extractAndSaveConcepts(params: {
     }
 
     const conceptRows = topicData.concepts.map((c, cIdx) => ({
-      user_id: userId,
       document_id: documentId,
       topic_id: topicRow.id,
       title: c.title,

@@ -1,21 +1,14 @@
 import Link from 'next/link';
 import { BarChart3, CheckCircle2, Clock } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export default async function ProgressPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const { data: masteryRows } = user
-    ? await supabase
+  const supabase = createAdminClient();
+  const { data: masteryRows } = await supabase
         .from('mastery')
         .select('concept_id, score, streak, next_review_at')
-        .eq('user_id', user.id)
         .order('next_review_at', { ascending: true })
-        .limit(50)
-    : { data: [] };
+        .limit(50);
 
   const rows = masteryRows ?? [];
   const avgScore =

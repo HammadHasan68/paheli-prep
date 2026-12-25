@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, BookOpen, Layers } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export default async function DocumentOverviewPage({
   params,
@@ -9,7 +9,7 @@ export default async function DocumentOverviewPage({
   params: Promise<{ documentId: string }>;
 }) {
   const { documentId } = await params;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data: doc } = await supabase
     .from('documents')

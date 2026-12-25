@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Sparkles, Zap } from 'lucide-react';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { ChallengeWorkspace } from '@/features/puzzles/ChallengeWorkspace';
 
 export default async function ConceptChallengePage({
@@ -10,7 +10,7 @@ export default async function ConceptChallengePage({
   params: Promise<{ documentId: string; conceptId: string }>;
 }) {
   const { documentId, conceptId } = await params;
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const { data: concept } = await supabase
     .from('concepts')
