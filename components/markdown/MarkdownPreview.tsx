@@ -11,7 +11,12 @@ function inline(text: string): React.ReactNode[] {
 }
 
 export function MarkdownPreview({ content }: { content: string }) {
-  const protectedContent = content.replace(/```[\s\S]*?```/g, (code) => code.replace(/\n\s*\n/g, '\n__MARKDOWN_BLANK__\n'));
+  // Models sometimes wrap the entire Markdown response in a `markdown` fence.
+  // That fence is transport formatting, so unwrap it before parsing the content.
+  const normalizedContent = content
+    .trim()
+    .replace(/^```(?:markdown|md)\s*\r?\n([\s\S]*?)\r?\n```\s*$/i, '$1');
+  const protectedContent = normalizedContent.replace(/```[\s\S]*?```/g, (code) => code.replace(/\n\s*\n/g, '\n__MARKDOWN_BLANK__\n'));
   const blocks = protectedContent.replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.replace(/__MARKDOWN_BLANK__/g, '\n\n'));
   return <div className="markdown-preview">
     {blocks.map((block, index) => {
