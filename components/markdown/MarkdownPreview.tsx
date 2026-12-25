@@ -1,39 +1,85 @@
 import * as React from 'react';
 
 function inline(text: string): React.ReactNode[] {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_)/g);
   return parts.map((part, index) => {
-    if (part.startsWith('**') && part.endsWith('**')) return <strong key={index}>{part.slice(2, -2)}</strong>;
-    if (part.startsWith('*') && part.endsWith('*')) return <em key={index}>{part.slice(1, -1)}</em>;
+    if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    if ((part.startsWith('*') && part.endsWith('*')) || (part.startsWith('_') && part.endsWith('_'))) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
     if (part.startsWith('`') && part.endsWith('`')) return <code key={index} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em] text-primary">{part.slice(1, -1)}</code>;
     return part;
   });
 }
 
+function heading(line: string) {
+  const match = line.match(/^#{1,4}\s+(.+?)\s*#*$/);
+  if (!match) return null;
+  return match[1];
+}
+
 export function MarkdownPreview({ content }: { content: string }) {
-  // Models sometimes wrap the entire Markdown response in a `markdown` fence.
-  // That fence is transport formatting, so unwrap it before parsing the content.
-  const normalizedContent = content
+  const normalized = content
     .trim()
     .replace(/^```(?:markdown|md)\s*\r?\n([\s\S]*?)\r?\n```\s*$/i, '$1');
-  const protectedContent = normalizedContent.replace(/```[\s\S]*?```/g, (code) => code.replace(/\n\s*\n/g, '\n__MARKDOWN_BLANK__\n'));
-  const blocks = protectedContent.replace(/\r\n/g, '\n').split(/\n\s*\n/).map((block) => block.replace(/__MARKDOWN_BLANK__/g, '\n\n'));
-  return <div className="markdown-preview">
-    {blocks.map((block, index) => {
-      const value = block.trim();
-      if (!value) return null;
-      const fence = value.match(/^```(?:[\w+-]+)?\n([\s\S]*?)\n```$/);
-      if (fence) return <pre key={index} className="overflow-x-auto rounded-xl border border-border bg-background p-4 text-sm"><code className="font-mono">{fence[1]}</code></pre>;
-      const heading = value.match(/^(#{1,4})\s+(.+)$/);
-      if (heading) {
-        const level = heading[1].length;
-        const cls = level === 1 ? 'text-xl' : level === 2 ? 'text-lg' : 'text-base';
-        return <h3 key={index} className={`${cls} font-semibold tracking-tight`}>{inline(heading[2])}</h3>;
+  const lines = normalized.replace(/\r\n/g, '\n').split('\n');
+  const blocks: React.ReactNode[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    const fence = line.match(/^\s*```\s*([\w+-]*)\s*$/);
+    if (fence) {
+      const code: string[] = [];
+      index += 1;
+      while (index < lines.length && !/^\s*```\s*$/.test(lines[index])) {
+        code.push(lines[index]);
+        index += 1;
       }
-      const lines = value.split('\n');
-      if (lines.every((line) => /^\s*[-*+]\s+/.test(line))) return <ul key={index} className="list-disc space-y-1 pl-6">{lines.map((line, i) => <li key={i}>{inline(line.replace(/^\s*[-*+]\s+/, ''))}</li>)}</ul>;
-      if (lines.every((line) => /^\s*\d+[.)]\s+/.test(line))) return <ol key={index} className="list-decimal space-y-1 pl-6">{lines.map((line, i) => <li key={i}>{inline(line.replace(/^\s*\d+[.)]\s+/, ''))}</li>)}</ol>;
-      return <p key={index}>{lines.map((line, i) => <React.Fragment key={i}>{i > 0 && <br />}{inline(line)}</React.Fragment>)}</p>;
-    })}
-  </div>;
+      if (index < lines.length) index += 1;
+      blocks.push(<pre key={`code-${blocks.length}`} className="overflow-x-auto rounded-xl border border-border bg-background p-4 text-sm"><code className="font-mono">{code.join('\n')}</code></pre>);
+      continue;
+    }
+
+    const title = heading(line);
+    if (title) {
+      const level = (line.match(/^#+/)?.[0].length ?? 2);
+      const cls = level === 1 ? 'text-xl' : level === 2 ? 'text-lg' : 'text-base';
+      blocks.push(<h3 key={`heading-${blocks.length}`} className={`${cls} font-semibold tracking-tight`}>{inline(title)}</h3>);
+      index += 1;
+      continue;
+    }
+
+    const unordered = line.match(/^\s*[-*+]\s+(.+)$/);
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      const isOrdered = Boolean(ordered);
+      const items: string[] = [];
+      while (index < lines.length) {
+        const match = lines[index].match(isOrdered ? /^\s*\d+[.)]\s+(.+)$/ : /^\s*[-*+]\s+(.+)$/);
+        if (!match) break;
+        items.push(match[1]);
+        index += 1;
+      }
+      const List = isOrdered ? 'ol' : 'ul';
+      blocks.push(<List key={`list-${blocks.length}`} className={`${isOrdered ? 'list-decimal' : 'list-disc'} space-y-1 pl-6`}>{items.map((item, itemIndex) => <li key={itemIndex}>{inline(item)}</li>)}</List>);
+      continue;
+    }
+
+    const paragraph: string[] = [];
+    while (index < lines.length && lines[index].trim() && !/^\s*```/.test(lines[index]) && !heading(lines[index]) && !/^\s*(?:[-*+]\s+|\d+[.)]\s+)/.test(lines[index])) {
+      paragraph.push(lines[index].trim());
+      index += 1;
+    }
+    blocks.push(<p key={`paragraph-${blocks.length}`}>{paragraph.map((part, partIndex) => <React.Fragment key={partIndex}>{partIndex > 0 && <br />}{inline(part)}</React.Fragment>)}</p>);
+  }
+
+  return <div className="markdown-preview">{blocks}</div>;
 }
